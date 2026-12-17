@@ -20,6 +20,20 @@ Data source and collection configuration
 The initial dataset was collected from scientific journal articles indexed by IEEE Xplore. Search URLs were manually configured for different research topics and publication filters.
 
 The existing project documentation records the following collection configuration:
+| Item | Documented setting |
+|---|---|
+| Source | IEEE Xplore |
+| Content type | Journals |
+| Publication period | 2020–2022 |
+| Research topics | Approximately 100 manually specified topics |
+| Example topic | Power Engineering |
+| Maximum pages per execution | 10 |
+| Initial reported collection count | Approximately 8,106 records |
+| Collection output | Excel (`.xlsx`) |
+
+The figure of approximately 8,106 is the count reported for the initial collection stage. It must not be interpreted as the number of unique articles, complete abstracts, or final experimental samples.
+
+A later notebook output in CLASS.ipynb reports 7,213 records after deduplication by Link for one modeling experiment.
 
 ## Project Workflow
 
