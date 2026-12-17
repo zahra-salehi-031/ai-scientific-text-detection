@@ -14,6 +14,13 @@ The repository accompanies a Master's thesis. The documentation below distinguis
 3. Compare classical machine-learning and transformer-based classification approaches.
 4. Evaluate the effect of paraphrasing and related text transformations on classification.
 5. Analyze linguistic and statistical differences between the three text categories.
+
+## Dataset Description
+Data source and collection configuration
+The initial dataset was collected from scientific journal articles indexed by IEEE Xplore. Search URLs were manually configured for different research topics and publication filters.
+
+The existing project documentation records the following collection configuration:
+
 ## Project Workflow
 
 The current documented workflow consists of the following stages:
