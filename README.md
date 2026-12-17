@@ -8,6 +8,7 @@ This project investigates the classification of scientific abstracts into three 
 The research explores natural language processing (NLP), stylometric and readability features, statistical analysis, TF-IDF and Word2Vec representations, classical machine-learning classifiers, and transformer-based text classification.
 
 The repository accompanies a Master's thesis. The documentation below distinguishes between implementation details visible in the supplied scripts or notebooks and results recorded in notebook outputs. Notebook outputs have not been independently reproduced in a clean environment.
+
 ## Research Objectives
 1. Construct a dataset of original, title-conditioned GPT-3.5-generated, and GPT-3.5-paraphrased scientific abstracts.
 2. Examine whether linguistic, stylometric, readability, and text-representation features distinguish the three categories.
@@ -35,318 +36,58 @@ The figure of approximately 8,106 is the count reported for the initial collecti
 
 A later notebook output in CLASS.ipynb reports 7,213 records after deduplication by Link for one modeling experiment.
 
-## Project Workflow
-
-The current documented workflow consists of the following stages:
-
-1. Collect scientific article URLs from IEEE Xplore.
-2. Extract article metadata and abstracts from individual article pages.
-3. Generate synthetic academic abstracts from article titles using GPT-3.5.
-4. Generate paraphrased versions of original abstracts using GPT-3.5.
-5. Prepare the labeled dataset for subsequent NLP and machine learning experiments.
-
-## 1. Data Collection
-
-### Data Source
-
-The initial dataset was collected from scientific journal articles indexed by IEEE Xplore.
-
-The search URLs were configured manually for different research topics and publication filters.
-
-### Search Configuration
-
-- **Source:** IEEE Xplore
-- **Content type:** Journals
-- **Publication period:** 2020–2022
-- **Research topics:** Approximately 100 manually specified topics
-- **Example search topic:** Power Engineering
-- **Maximum pages per execution:** 10
-- **Output format:** Excel (`.xlsx`)
-
-The initial data collection process resulted in approximately 8,106 records. This count refers to the reported collection stage and does not necessarily represent the number of unique, complete, or successfully processed abstracts in the final dataset.
-
-### Link Collection Workflow
-
-A Python script was developed using Selenium and pandas to collect article URLs from IEEE Xplore search result pages.
-
-The script:
-
-1. Opens a manually configured search URL in Chrome.
-2. Locates article links using CSS selectors.
-3. Collects URLs from the current results page.
-4. Attempts to navigate to the next results page.
-5. Saves the collected URLs to an Excel file.
-
-The output file used in the example script is:
-
-`scraped_links_Power_Engineering.xlsx`
-
-### Libraries and Tools
-
-- Python
-- Selenium
-- pandas
-- Chrome WebDriver
-- webdriver-manager
-
-## 2. Article Metadata and Abstract Extraction
-
-After collecting article URLs, a second Python script was developed to extract information from individual article pages.
-
-### Extracted Fields
-
-The script attempts to collect the following information:
-
-- **Link:** Article URL
-- **Title:** Article title
-- **Authors:** Names of listed authors
-- **Journal Name:** Journal name
-- **Publication Date:** Publication date displayed on the article page
-- **Abstract:** Scientific abstract
-
-### Extraction Workflow
-
-1. Read article URLs from an Excel file using `openpyxl`.
-2. Open each URL with Selenium WebDriver.
-3. Wait for the article title element to become visible.
-4. Parse the page HTML using BeautifulSoup.
-5. Extract the available metadata and abstract.
-6. Save the extracted records to a structured Excel workbook.
-
-The output workbook contains columns for the article link, title, journal name, publication date, abstract, and up to ten author fields.
-
-### Output
-
-The example script saves the extracted records to:
-
-`out_scraped_links_Power_Engineering.xlsx`
-
-### Libraries and Tools
-
-- Python
-- Selenium
-- BeautifulSoup
-- openpyxl
-- Chrome WebDriver
-- webdriver-manager
-
-The extraction process depends on the HTML structure and selectors used in the script. Missing fields may be replaced with fallback values, such as `Abstract not found`.
-
-## 3. AI-Generated Abstract Construction
-
-### Objective
-
-A separate Python script was developed to generate synthetic academic abstracts from article titles using the OpenAI API.
-
-Unlike the paraphrasing stage, this process does not provide the original abstract to the model. Instead, the model receives the article title and generates a new abstract based on that title.
-
-### Input Data
-
-The input Excel file in the provided example is:
-
-`out_scraped_links_Psychology.xlsx`
-
-The script requires a column named `Title`.
-
-### Model and Configuration
-
-- **Model:** `gpt-3.5-turbo`
-- **Temperature:** 0.8
-- **Request timeout:** 30 seconds
-- **Processing batch size:** 10 records
-- **Delay between requests:** 2 seconds
-
-The batch size controls progress reporting and processing organization. Requests are sent individually rather than as a single batch API request.
-
-### Prompt Design
-
-The prompt requests an academic abstract of 150–200 words and instructs the model to:
-
-1. Use a formal academic tone.
-2. Introduce the broader research context.
-3. Explain the research problem, significance, and motivation.
-4. Summarize the methodology.
-5. Present findings and contributions.
-6. Vary vocabulary and sentence structure.
-7. Maintain a coherent flow from the research problem to the contribution.
-8. Return only the abstract without additional commentary.
-
-### Output
-
-The generated abstract is stored in a new column named `Abstract-gpt3-5`, while the original article metadata remains in the DataFrame.
-
-The output file specified in the example script is:
-
-`gpt_new_perampt_out_scraped_links_Psychology.xlsx`
-
-### Methodological Considerations
-
-These records represent synthetic abstracts generated from research titles. Because the model does not receive the original abstract or verified study findings, its descriptions of methods, results, and contributions may be inaccurate or fabricated.
-
-The generated records should therefore be interpreted as title-conditioned synthetic text, rather than verified summaries of the corresponding published studies.
-
-## 4. AI-Based Abstract Paraphrasing
-
-### Objective
-
-Another Python script was developed to paraphrase existing scientific abstracts using the OpenAI API and pandas.
-
-Unlike synthetic abstract generation, this process receives the original abstract as input and attempts to preserve its meaning while changing its wording and sentence structure.
-
-### Input Data
-
-The input Excel file in the provided example is:
-
-`gpt_out_scraped_links_Sociology.xlsx`
-
-The script requires a column named `Abstract`.
-
-### Prompt Design
-
-The paraphrasing prompt instructs the model to:
-
-- Preserve the original meaning and key points.
-- Rephrase sentences using different vocabulary and structures.
-- Maintain a clear, formal, scholarly tone.
-- Produce fluent academic text.
-
-### Model and Configuration
-
-- **Model:** `gpt-3.5-turbo`
-- **Temperature:** 0.7
-- **Request timeout:** 30 seconds
-- **Processing batch size:** 10 records
-- **Delay between requests:** 2 seconds
-
-As in the synthetic generation stage, each abstract is submitted as an individual API request.
-
-### Output
-
-The paraphrased text is stored in a new column named `Abstract-Paraphrase`, alongside the original article metadata.
-
-The output file specified in the example script is:
-
-`paraph_2_gpt_out_scraped_links_Sociology.xlsx`
-
-### Methodological Considerations
-
-The paraphrased abstracts are derived from existing abstracts rather than generated independently from titles. They therefore represent a different text-generation process from the GPT-3.5 synthetic abstracts.
-
-Paraphrasing may preserve substantial semantic and lexical information from the original text. This relationship should be considered when constructing data splits and evaluating classification performance.
-
-## 5. Dataset Classes
-
-The research design distinguishes between three text categories:
-
-| Class | Description | Text source |
+## Dataset classes
+| Label | Description | Origin |
 |---|---|---|
-| `Human` | Original scientific abstracts treated as presumed human-written | Collected article abstracts |
-| `GPT-3.5` | Synthetic abstracts generated from article titles | GPT-3.5 API |
-| `Paraphrase` | Rewritten versions of original abstracts | GPT-3.5 API |
+| `Human` (label `0`) | Original article abstract | Collected article metadata |
+| `GPT-3.5` (label `1`) | Synthetic abstract generated from the article title | GPT-3.5 API |
+| `Paraphrase` (label `2`) | Paraphrased version of the original abstract | GPT-3.5 API |
 
-These categories correspond to different text-generation origins. The final class counts, labeling procedure, duplicate handling, and dataset balancing strategy will be documented after verification of the dataset preparation code.
+The Human label is based on the publication period and source of the collected abstracts. Specifically, human-written scientific abstracts were collected from publications dated before 2022, a period preceding the public release of ChatGPT and the widespread adoption of modern generative AI tools. This temporal criterion was adopted to reduce the likelihood that the collected abstracts were generated or substantially assisted by modern large language models. Therefore, these abstracts were operationally classified as Human. However, this assumption is based on their publication context and does not independently guarantee that every abstract was written entirely without any form of AI assistance.
 
-The `Human` label reflects the study's working assumption about the collected historical abstracts; it does not establish that every abstract was written without any AI assistance.
-
-## 6. Technologies Used
-
-The documented data collection and text-generation stages use the following technologies:
-
-- **Python:** Main programming language
-- **Selenium:** Browser automation and webpage interaction
-- **BeautifulSoup:** HTML parsing
-- **pandas:** Tabular data processing
-- **openpyxl:** Excel workbook reading and writing
-- **OpenAI API:** Synthetic abstract generation and paraphrasing
-- **GPT-3.5 Turbo:** Text-generation model
-- **Chrome WebDriver:** Browser automation
-
-Additional libraries, modeling frameworks, and preprocessing tools will be added after reviewing the remaining notebooks.
-
-## 7. Current Research Status
-
-The following stages have been documented from the code provided so far:
-
-- Automated collection of article URLs
-- Extraction of article metadata and abstracts
-- Generation of synthetic abstracts from article titles
-- Paraphrasing of original abstracts
-
-The following stages remain to be documented and verified:
-
-- Dataset merging and class labeling
-- Text cleaning and preprocessing
-- Linguistic feature extraction, if applicable
-- Train, validation, and test splitting
-- Model training and evaluation
-- Final experimental results
-- Reproducibility and error analysis
-
-## 8. Reproducibility and Data Quality
-
-Several checks are needed before the full pipeline can be considered reproducible:
-
-- Verify the number of unique articles and valid abstracts.
-- Check for duplicate URLs and duplicate or near-duplicate text.
-- Identify failed API requests and placeholder error messages.
-- Verify that all three classes have consistent labels and valid text.
-- Document the exact dataset split and random seed.
-- Ensure that related versions of the same abstract do not introduce unintended overlap between training and evaluation sets.
-
-These checks are important for interpreting classification results and assessing whether the models generalize beyond closely related text samples.
-
-## 9. Security
-
-API credentials must be provided through environment variables or another secure configuration mechanism. API keys must not be committed to source control or included in notebooks, datasets, or documentation.
-
-## 10. License and Data Availability
-
-The licensing and redistribution status of the source material and collected dataset must be established before publicly distributing article text or derived datasets. The repository's code, data, and documentation may require separate licensing decisions.
-
-## Acknowledgments
-
-This research uses Python-based tools for data collection and text processing, along with the OpenAI API for synthetic abstract generation and paraphrasing.
+### Important distinction between generated classes
+The synthetic GPT-3.5 generation workflow provides the model with an article title, not the original abstract or verified study findings. Generated methods, results, and contributions may therefore be inaccurate or fabricated. These samples should be understood as title-conditioned synthetic text, not verified summaries of the corresponding studies.
+The paraphrased class is derived from original abstracts and may retain substantial lexical and semantic overlap with its source. This relationship is important when designing data partitions and interpreting evaluation results.
 
 ## Project Workflow
+The research workflow consists of the following stages:
 
-| Stage | Script | Description |
-|---|---|---|
-| 1. Article Link Collection | `scripts/01_collect_article_links.py` | Collects article URLs from search result pages. |
-| 2. Metadata Extraction | `scripts/02_extract_article_metadata.py` | Extracts article titles, authors, journal names, publication dates, and abstracts. |
-| 3. Synthetic Abstract Generation | `scripts/03_generate_synthetic_abstracts.py` | Generates academic abstracts from article titles using GPT-3.5. |
-| 4. Abstract Paraphrasing | `scripts/04_paraphrase_abstracts.py` | Generates paraphrased versions of existing abstracts using GPT-3.5. |
+1. **Data Collection:** Collect scientific article URLs from IEEE Xplore.
+2. **Metadata and Abstract Extraction:** Retrieve article metadata, titles, and original abstracts.
+3. **Synthetic Data Generation:** Generate AI-written scientific abstracts from article titles using GPT-3.5.
+4. **Paraphrased Data Generation:** Generate paraphrased versions of original human-written abstracts using GPT-3.5.
+5. **Dataset Construction and Labeling:** Combine human-written, AI-generated, and paraphrased abstracts and assign the corresponding class labels.
+6. **Data Preparation and Splitting:** Prepare the dataset and perform data partitioning using unique identifiers to reduce overlap between related records.
+7. **Stylometric and Linguistic Feature Extraction:** Extract statistical, lexical, syntactic, and readability-related features, including word and sentence statistics, lexical diversity, punctuation usage, stopword ratios, part-of-speech counts, and readability indices.
+8. **Text Representation:** Construct numerical text representations using:
+   - TF-IDF with unigram and bigram features.
+   - Word2Vec embeddings.
+   - Stylometric and statistical feature vectors.
+9. **Feature Selection and Hybrid Feature Engineering:** Apply feature selection techniques and investigate combinations of TF-IDF, Word2Vec, and stylometric features.
+10. **Classical Machine-Learning Model Development:** Train and evaluate the following classifiers:
+    - Support Vector Machine (SVM) with an RBF kernel.
+    - Logistic Regression.
+    - Random Forest.
+    - Decision Tree.
+    - Gradient Boosting.
+    - XGBoost.
+    - LightGBM.
+11. **Transformer-Based Model Development:** Fine-tune pretrained transformer architectures for text classification:
+    - DistilBERT (`distilbert-base-uncased`) for binary and three-class classification.
+    - BART (`facebook/bart-base`) for an additional three-class classification experiment.
+12. **Model Evaluation and Comparison:** Evaluate the classification models using standard performance metrics, including accuracy, precision, recall, F1-score, and confusion matrices.
+13. **Model Saving and Prediction Interface:** Save trained models and implement a notebook-based Gradio interface for classifying new scientific abstracts.
 
-The scripts document the initial data collection and text-generation stages of the research pipeline.
 
-## Stylometric Feature Extraction and Exploratory Data Analysis
+## Repository Inventory
+Python scripts listed in the GitHub scripts/ directory
+| File | Role indicated by the project workflow |
+|---|---|
+| `scripts/01_collect_article_links.py` | Collects article URLs from configured IEEE Xplore search result pages. |
+| `scripts/02_extract_article_metadata.py` | Extracts article titles, authors, journal names, publication dates, and abstracts. |
+| `scripts/03_generate_synthetic_abstracts.py` | Generates synthetic academic abstracts from article titles using GPT-3.5. |
+| `scripts/04_paraphrase_abstracts.py` | Generates paraphrased versions of original abstracts using GPT-3.5. |
+| `scripts/05_data_preprocessing.py` | Data-preparation script. Its exact behavior and output schema require final comparison with the archived copy. |
+The five filenames above are present in the GitHub directory listing supplied for this project.
 
-After collecting and preparing the dataset, linguistic and readability-related features were extracted from human-written, GPT-3.5-generated, and paraphrased scientific abstracts.
-
-The extracted features included word and sentence counts, average word length, syllable statistics, Type-Token Ratio (TTR), punctuation counts, and five readability indices: Flesch Reading Ease, Flesch–Kincaid Grade Level, SMOG, Coleman–Liau Index, and Automated Readability Index (ARI).
-
-Exploratory data analysis was then performed to compare feature distributions across the three text categories. This stage included descriptive statistics, boxplots, Kruskal–Wallis tests, correlation analysis, word frequency comparisons, and word cloud visualization.
-
-The processed dataset, statistical summaries, and visualizations were saved for further analysis.
-
-## Complexity, Readability, and Linguistic Analysis
-
-### 1. Complexity and Readability Visualization
-
-Visualizations were generated to compare stylistic complexity and readability features across human-written, GPT-3.5-generated, and paraphrased scientific abstracts. The analysis included boxplots of average word length and syllable counts, histograms of average word length, and scatter plots examining the relationships between Type-Token Ratio (TTR), Flesch Reading Ease, average word length, and Flesch–Kincaid Grade Level.
-
-The plots were saved for further inspection and comparison of feature distributions across the three text categories.
-
-### 2. Vocabulary Difficulty Analysis
-
-A vocabulary difficulty analysis was implemented to compare word-level complexity across the three text categories. The script estimates the distribution of simple, medium, and difficult vocabulary using syllable-related features and generates a bar chart to visualize the results.
-
-**Note:** This implementation uses the average number of syllables per word in each abstract to approximate vocabulary difficulty. It does not count individual words by their actual syllable counts; therefore, the resulting categories should be interpreted as rough estimates rather than accurate word-level measurements.
-
-### 3. Part-of-Speech (POS) Tagging Analysis
-
-Part-of-speech tagging was performed using the spaCy English language model to examine grammatical patterns in human-written, GPT-3.5-generated, and paraphrased abstracts.
-
-The script calculates the percentage of nouns, verbs, and adjectives among the processed tokens for each text category. The results are visualized in a bar chart to facilitate comparison of grammatical composition across the three groups.
-
-The generated visualizations were saved for subsequent linguistic analysis.
-
+### Jupyter notebooks identified in این باید جایگزین شه.zip
