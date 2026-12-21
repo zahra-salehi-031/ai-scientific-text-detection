@@ -91,3 +91,32 @@ Python scripts listed in the GitHub scripts/ directory
 The five filenames above are present in the GitHub directory listing supplied for this project.
 
 ### Jupyter notebooks identified in این باید جایگزین شه.zip
+The ZIP archive contains the following 11 notebooks:
+| Notebook | Observed scope |
+|---|---|
+| `Ai_detection.ipynb` | Stylometric feature extraction, exploratory linguistic analysis, readability analysis, word-frequency analysis, POS tagging, and additional modeling/analysis sections. |
+| `CLASS.ipynb` | Classical classification experiments, including TF-IDF-based model comparisons and statistical-feature/SVM experiments. |
+| `features_added_dataset.ipynb` | Dataset combination, TF-IDF, feature selection, statistical-feature experiments, and Word2Vec-related experiments. |
+| `Word2Vec_Best.ipynb` | Word2Vec Skip-gram workflow and downstream classification experiments. |
+| `_آماری15_+_+_300Word2Vec+.ipynb` | Experiments combining 15 statistical features with 300-dimensional Word2Vec representations. |
+| `_بهترین_Word2Vec_+_10_برتر_آماری.ipynb` | Experiments combining Word2Vec representations with selected statistical features. |
+| `3Class_DistilBERT.ipynb` | Three-class DistilBERT experiment. |
+| `2Class_DistilBERT.ipynb` | Two-class DistilBERT experiment. |
+| `DistilBERT_not.ipynb` | Separate DistilBERT experiment using pre-split CSV data; includes a 50-epoch configuration and attribution-related code. |
+| `new_3_class.ipynb` | Three-class sequence-classification experiment using `facebook/bart-base` (BART), with article-link-based partitioning. |
+| `ui.ipynb` | Gradio-based prediction interface referencing classical and transformer model artifacts. |
+Notebook filenames do not always identify the actual architecture used in the code. In particular, new_3_class.ipynb uses BART rather than DistilBERT.
+
+TODO: Compare the contents and versions of the archived Python scripts with the five files currently listed in GitHub, including 05_data_preprocessing.py.
+
+### Data Collection and Metadata Extraction
+
+#### Article link collection
+The initial collection workflow uses Selenium and pandas to collect article URLs from IEEE Xplore search result pages. The documented workflow is:
+1. Open a manually configured search URL in Chrome.
+2. Locate article links using page selectors.
+3. Collect links from the current results page.
+4. Attempt to navigate to subsequent result pages.
+5. Save collected URLs to an Excel workbook.
+The example output filename documented in the existing README is scraped_links_Power_Engineering.xlsx.
+#### Metadata and abstract extraction
