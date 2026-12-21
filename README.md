@@ -137,3 +137,64 @@ out_scraped_links_Power_Engineering.xlsx
 The documented output schema includes article link, title, journal name, publication date, abstract, and up to ten author fields. Missing page fields may be represented by fallback values such as Abstract not found.
 
 The workflow depends on page structure and selectors and may be affected by changes to IEEE Xplore.
+
+Synthetic Abstract Generation
+Objective and input
+The synthetic-generation script uses the OpenAI API to generate an academic abstract from an article title. The original abstract is not supplied to the model.
+
+out_scraped_links_Psychology.xlsx
+
+The required input column is Title.
+Model and recorded configuration
+Setting	Documented value
+Model	gpt-3.5-turbo
+Temperature	0.8
+Request timeout	30 seconds
+Progress batch size	10 records
+Delay between requests	2 seconds
+The batch size controls processing/progress organization; requests are submitted individually rather than as one batch API request.
+Prompt objective
+The documented prompt requests an abstract of approximately 150–200 words and asks for formal academic style, research context, problem and motivation, methodology, findings, contributions, varied vocabulary, and a coherent structure. It asks the model to return the abstract without additional commentary.
+Output
+The generated text is stored in Abstract-gpt3-5. The example output filename is:
+
+gpt_new_perampt_out_scraped_links_Psychology.xlsx
+
+### AI-Based Abstract Paraphrasing
+Objective and input
+The paraphrasing script supplies an original abstract to GPT-3.5 and requests a meaning-preserving rewrite with different vocabulary and sentence structure.
+
+gpt_out_scraped_links_Sociology.xlsx
+
+The required input column is Abstract.
+#### Prompt objective
+The prompt asks the model to preserve the original meaning and key points, rephrase sentences, use different vocabulary and structures, and maintain fluent formal scholarly language.
+
+#### Model and recorded configuration
+| Setting | Documented value |
+|---|---|
+| Model | `gpt-3.5-turbo` |
+| Temperature | `0.7` |
+| Request timeout | 30 seconds |
+| Progress batch size | 10 records |
+| Delay between requests | 2 seconds |
+Each abstract is submitted as an individual API request.
+
+#### Output
+The paraphrased text is stored in Abstract-Paraphrase. The example output filename is:
+
+paraph_2_gpt_out_scraped_links_Sociology.xlsx
+
+#### Text Preprocessing and Dataset Construction
+The notebooks use more than one data-preparation path. The following operations are directly visible in the supplied notebook code:
+- Read Excel datasets using pandas.
+- Drop columns that are entirely empty in an exploratory preparation cell.
+- Remove duplicate article records by Link in several classification workflows.
+- Drop missing text samples when converting wide-format records into long-format examples.
+- Convert three abstract columns into individual text samples with labels 0, 1, and 2.
+- Convert the resulting data to Hugging Face Dataset objects for transformer experiments.
+- Apply tokenizer-level truncation and padding for transformer inputs.
+- In one DistilBERT workflow, normalize whitespace and strip leading/trailing whitespace in text fields.
+- In the word-frequency analysis, lowercase text, retain alphabetic tokens, and remove English stop words.
+- In a WordCloud-specific cleaning function, lowercase text, remove punctuation, normalize repeated whitespace, and strip surrounding whitespace.
+The stylometric extraction function does not implement a single universal normalized-text pipeline before all feature calculations. It applies regular expressions and textstat calculations directly to the supplied abstract text.
