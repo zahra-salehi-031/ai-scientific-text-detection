@@ -119,4 +119,21 @@ The initial collection workflow uses Selenium and pandas to collect article URLs
 4. Attempt to navigate to subsequent result pages.
 5. Save collected URLs to an Excel workbook.
 The example output filename documented in the existing README is scraped_links_Power_Engineering.xlsx.
+
 #### Metadata and abstract extraction
+The extraction workflow reads article URLs from an Excel workbook, opens each page using Selenium WebDriver, waits for the title element, parses page HTML with BeautifulSoup, and extracts available metadata.
+
+The documented fields are:
+- Article URL (Link)
+- Article title (Title)
+- Authors
+- Journal name
+- Publication date
+- Abstract
+The example workbook is:
+
+out_scraped_links_Power_Engineering.xlsx
+
+The documented output schema includes article link, title, journal name, publication date, abstract, and up to ten author fields. Missing page fields may be represented by fallback values such as Abstract not found.
+
+The workflow depends on page structure and selectors and may be affected by changes to IEEE Xplore.
