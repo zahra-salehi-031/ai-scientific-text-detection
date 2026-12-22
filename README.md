@@ -285,3 +285,107 @@ The notebooks include experiments with:
 - Multinomial Naive Bayes in exploratory text-classification code
 - LinearSVC in exploratory feature-classification code
 - CatBoost in an exploratory modeling section
+Not all listed algorithms are used in the same experiment or with the same representation. In particular, the TF-IDF model comparison in CLASS.ipynb and the SVM experiments on numerical/statistical features are distinct branches.
+
+### SVM configurations visible in CLASS.ipynb
+The notebook includes RBF SVM configurations with:
+- kernel="rbf"
+- C=1 in a baseline configuration
+- gamma="scale" in a baseline configuration
+- decision_function_shape="ovo" in a multi-class configuration
+- random_state=42 in one SVC initialization
+A GridSearchCV experiment uses:
+- C: [0.1, 1, 10]
+- gamma: ["scale", 0.01, 0.1]
+- cv=3
+- scoring="accuracy"
+- n_jobs=-1
+The notebook also includes standardization and feature-selection variants. The exact selected best parameters should be taken from the executed grid.best_params_ output for the relevant run; they are not generalized here.
+
+### TF-IDF model comparison in CLASS.ipynb
+The TF-IDF comparison uses the 5,000-dimensional TF-IDF representation described above and evaluates the following models:
+| Model | Parameters explicitly set in the model dictionary |
+|---|---|
+| Logistic Regression | `max_iter=5000`, multinomial setting, `solver="lbfgs"` |
+| Decision Tree | `random_state=42` |
+| Random Forest | `n_estimators=500`, `random_state=42` |
+| Gradient Boosting | `n_estimators=500`, `max_depth=4`, `learning_rate=0.1`, `random_state=42` |
+| XGBoost | `n_estimators=500`, `max_depth=4`, `learning_rate=0.1`, `eval_metric="mlogloss"`, `random_state=42` |
+| LightGBM | `n_estimators=500`, `max_depth=4`, `learning_rate=0.1`, `random_state=42` |
+
+## Transformer-Based Classification
+### DistilBERT experiments
+The supplied notebooks include separate two-class and three-class DistilBERT experiments.
+
+The two-class workflow in 2Class_DistilBERT.ipynb:
+- Uses distilbert-base-uncased.
+- Includes only Human (0) and GPT (1) examples; the paraphrase column is deliberately omitted.
+- Splits the source records by unique article title using a 70% / 15% / 15% train/validation/test strategy with random_state=42.
+- Tokenizes with truncation and max_length=256.
+- Uses AutoModelForSequenceClassification.
+- Sets dropout probabilities to 0.2.
+- Uses batch size 8, 30 epochs, learning rate 1e-5, and weight decay 0.2.
+- Uses a linear learning-rate scheduler with 5% warmup.
+- Uses class weights and an early-stopping callback with patience 7.
+- Computes accuracy, macro precision, macro recall, and macro F1, and produces confusion-matrix/classification-report outputs.
+
+### Three-class BART experiment in new_3_class.ipynb
+Despite the notebook's place among the transformer experiments and the earlier informal description of it as a DistilBERT workflow, the inspected code explicitly sets:
+
+MODEL_NAME = "facebook/bart-base"
+
+It therefore uses BART-base, not DistilBERT.
+
+The notebook constructs three classes:
+- 0: Human
+- 1: GPT
+- 2: Paraphrase
+It removes duplicate article records by Link, splits unique links with train_test_split into 70% train, 15% validation, and 15% test using random_state=42, and converts the three abstract columns into long-format examples. It includes assertions checking that paper IDs do not overlap across the three partitions.
+The recorded BART configuration includes:
+| Parameter | Recorded value |
+|---|---|
+| Model checkpoint | `facebook/bart-base` |
+| Number of labels | `3` |
+| Dropout settings | `0.2` for hidden and attention dropout |
+| Maximum sequence length | `256` |
+| Train batch size | `4` |
+| Evaluation batch size | `4` |
+| Epochs | `10` |
+| Learning rate | `1e-5` |
+| Weight decay | `0.01` |
+| Warmup | `5%` of total training steps |
+| Early stopping patience | `5` |
+| Best-model metric | Macro F1 |
+| Mixed precision | Enabled when CUDA is available |
+| Loss | Class-weighted cross entropy |
+The notebook uses Hugging Face Trainer/TrainingArguments, a linear learning-rate scheduler, and a custom Trainer loss function with balanced class weights. It also enables gradient checkpointing.
+
+### Reported Notebook Results — Not Independently Reproduced
+The following values are transcribed from saved notebook outputs. They have not been independently reproduced from a clean runtime and should be cited as notebook-reported results, not as independently verified experimental findings.
+
+## TF-IDF comparison in CLASS.ipynb
+The notebook output for the TF-IDF experiment records the following results:
+| Model | Train Accuracy | Validation Accuracy | Test Accuracy | Test weighted F1 |
+|---|---:|---:|---:|---:|
+| Logistic Regression | 0.9919 | 0.9837 | 0.9818 | 0.9819 |
+| Decision Tree | 0.9958 | 0.8922 | 0.8835 | 0.8833 |
+| Random Forest | 0.9958 | 0.9741 | 0.9766 | 0.9766 |
+| Gradient Boosting | 0.9958 | 0.9750 | 0.9760 | 0.9759 |
+| XGBoost | TODO | TODO | TODO | TODO |
+| LightGBM | TODO | TODO | TODO | TODO |
+The notebook contains output for additional models, but the complete numeric output rows are not reproduced in this table because the extracted output available for this audit did not provide a complete, unambiguous set of values for every row.
+
+The notebook's TF-IDF test set contains 3,246 examples: 1,082 per class. The corresponding source dataset contained 7,213 unique Link records at the point of this run. The split was made by unique article link: 5,049 train links, 1,082 validation links, and 1,082 test links. The notebook output confirms empty intersections between the three link sets.
+
+SVM attribution: The TF-IDF model dictionary does not contain SVM. The RBF SVM experiments elsewhere in CLASS.ipynb operate on numerical/statistical feature matrices, not on the TF-IDF matrix. No SVM-with-TF-IDF score is documented here.
+
+### Statistical-feature and feature-selection experiments in CLASS.ipynb
+The notebook also contains RBF SVM experiments using numerical features and feature-selection variants. One saved result table records the following test metrics:
+| Feature/model variant | Test Accuracy | Test Macro F1 |
+|---|---:|---:|
+| All Features | 0.741459 | 0.738385 |
+| ANOVA Selected | 0.702986 | 0.695861 |
+| Random-Forest Selected | 0.734072 | 0.730795 |
+| XGBoost - Top Features | 0.697753 | 0.692906 |
+| LightGBM - All Features | 0.740536 | 0.739021 |
+| LightGBM - Top Features | 0.728840 | 0.727160 |
