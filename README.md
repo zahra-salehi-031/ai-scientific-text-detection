@@ -249,3 +249,39 @@ The TF-IDF workflows use scikit-learn's TfidfVectorizer. In CLASS.ipynb, the rec
 | `max_features` | `5000` |
 | `ngram_range` | `(1, 2)` |
 | `stop_words` | `'english'` |
+
+The vectorizer is fitted on training text and then applied with transform to validation and test text. The recorded matrix dimensions are 15,147 training samples, 3,246 validation samples, and 3,246 test samples, each with 5,000 features.
+Other notebook experiments apply chi-square (chi2) feature selection to TF-IDF features, including a configuration selecting 1,000 features. This is a separate experimental branch and should not be assumed to be the configuration used for every reported result.
+
+#### Word2Vec
+
+The Word2Vec notebooks implement a Skip-gram-style workflow using TensorFlow/Keras tokenization and skip-gram pair generation. The inspected notebook configurations include:
+- vector_size = 300
+- window_size = 5 in features_added_dataset.ipynb
+- window_size = 3 in _آماری15_+_+_300Word2Vec+.ipynb
+- Lowercasing in the Keras tokenizer
+- An out-of-vocabulary token (<OOV>)
+- Negative sampling in the skip-gram pair construction
+The notebooks also include experiments combining Word2Vec representations with statistical features. The exact final document-vector aggregation, selected feature subsets, and authoritative Word2Vec configuration vary across notebook versions and require reconciliation before being described as one final method.
+
+#### Feature selection and scaling
+The notebooks include several feature-selection approaches:
+- ANOVA F-test via SelectKBest(score_func=f_classif, ...)
+- Chi-square via SelectKBest(score_func=chi2, ...)
+- Random-forest-based feature selection
+- XGBoost/LightGBM feature-ranking experiments
+- Experiments using all features and selected subsets
+StandardScaler is used in numerical-feature/SVM experiments. In the inspected combined-feature workflow, the scaler is fitted on the training data and then applied to validation and test sets. The fit scope of every feature selector in every experimental branch should still be checked before treating all reported results as leakage-free.
+
+## Classical Machine-Learning Models
+The notebooks include experiments with:
+- Support Vector Machine (SVM), including an RBF kernel
+- Logistic Regression
+- Decision Tree
+- Random Forest
+- Gradient Boosting
+- XGBoost
+- LightGBM
+- Multinomial Naive Bayes in exploratory text-classification code
+- LinearSVC in exploratory feature-classification code
+- CatBoost in an exploratory modeling section
