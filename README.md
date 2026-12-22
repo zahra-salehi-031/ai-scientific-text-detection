@@ -198,3 +198,54 @@ The notebooks use more than one data-preparation path. The following operations 
 - In the word-frequency analysis, lowercase text, retain alphabetic tokens, and remove English stop words.
 - In a WordCloud-specific cleaning function, lowercase text, remove punctuation, normalize repeated whitespace, and strip surrounding whitespace.
 The stylometric extraction function does not implement a single universal normalized-text pipeline before all feature calculations. It applies regular expressions and textstat calculations directly to the supplied abstract text.
+
+## Wide-to-long conversion and labels
+Several notebooks construct a long-format dataset from the three abstract columns:
+- Abstract → label 0 (Human)
+- Abstract-gpt3-5 → label 1 (GPT)
+- Abstract-Paraphrase → label 2 (Paraphrase)
+The two-class experiment in 2Class_DistilBERT.ipynb deliberately omits the paraphrase column and uses only Human and GPT samples.
+
+## Stylometric, Statistical, and Readability Features
+The feature-extraction function in Ai_detection.ipynb defines 15 numerical features for each abstract:
+| Feature | Description / implementation |
+|---|---|
+| `sentences` | Count of sentence-ending punctuation groups matched by `[.!?]+`. |
+| `words` | Count of tokens matched by `\b\w+\b`. |
+| `avg_word_len` | Mean character length of the matched word tokens. |
+| `syllables` | Syllable count returned by `textstat.syllable_count`. |
+| `avg_syllable_per_word` | Syllable count divided by word count. |
+| `ttr` | Type-Token Ratio: number of unique lowercased tokens divided by total tokens. |
+| `comma_count` | Number of commas. |
+| `dot_count` | Number of periods. |
+| `question_count` | Number of question marks. |
+| `exclamation_count` | Number of exclamation marks. |
+| `reading_ease` | Flesch Reading Ease. |
+| `grade_level` | Flesch–Kincaid Grade Level. |
+| `smog` | SMOG readability index. |
+| `cli` | Coleman–Liau Index. |
+| `ari` | Automated Readability Index. |
+
+For missing or blank text, the feature function returns zeros for the listed features. Readability calculations are wrapped in exception handling and also fall back to zero if an exception occurs.
+
+These features are computed separately for the original, GPT-generated, and paraphrased abstract columns, using corresponding column prefixes in the feature-enriched dataset.
+Exploratory statistical and linguistic analysis
+The exploratory notebook includes code for:
+- Descriptive statistics by text source and feature (sample count, mean, median, standard deviation, minimum, and maximum).
+- Boxplots and other plots comparing readability and complexity measures.
+- Correlation analysis.
+- Word-frequency analysis and top-word comparisons.
+- Word clouds.
+- Vocabulary-difficulty visualization based on syllable-related counts.
+- Part-of-speech analysis using spaCy and the en_core_web_sm English model, including noun, verb, and adjective proportions.
+- Kruskal–Wallis testing in the detailed analysis section.
+The vocabulary-difficulty analysis uses syllable counts to categorize words, as implemented in that notebook. Its results should be treated as an approximation unless the word-level syllable assignment is independently validated.
+
+### Text Representation and Feature Selection
+#### TF-IDF
+The TF-IDF workflows use scikit-learn's TfidfVectorizer. In CLASS.ipynb, the recorded configuration is:
+| Parameter | Value |
+|---|---|
+| `max_features` | `5000` |
+| `ngram_range` | `(1, 2)` |
+| `stop_words` | `'english'` |
